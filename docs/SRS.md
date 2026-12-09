@@ -67,6 +67,7 @@ flowchart LR
     P["Bệnh nhân (PATIENT)"]
     D["Bác sĩ (DOCTOR)"]
     R["Lễ tân (RECEPTIONIST)"]
+    A["Quản trị viên (ADMIN)"]
     AI["LLM Gateway (OpenAI)"]
 
     P --> UC1["Đăng ký / Đăng nhập & Hồ sơ cá nhân"]
@@ -78,9 +79,11 @@ flowchart LR
     D --> UC6["Xem AI Tóm tắt hồ sơ bệnh án"]
     D --> UC7["Khám bệnh, Chẩn đoán & Kê đơn thuốc"]
 
-    R --> UC8["Quản lý Chuyên khoa, Bác sĩ, Lịch làm việc & Thuốc"]
-    R --> UC9["Quản lý Bệnh nhân & Tài khoản nhân sự"]
-    R --> UC10["Check-in, Điều phối & Hủy/Đổi lịch"]
+    R --> UC8["Quản lý Hồ sơ bệnh nhân & Lịch làm việc / Ngày nghỉ bác sĩ"]
+    R --> UC9["Check-in, Điều phối & Hủy/Đổi lịch"]
+
+    A --> UC10["Quản lý Tài khoản nhân sự (Users & RBAC)"]
+    A --> UC11["Quản lý Chuyên khoa, Bác sĩ, Thuốc & Xóa mềm bệnh án"]
 
     UC2 -.->|"Ẩn danh PII + JSON"| AI
     UC6 -.->|"Ẩn danh PII + Cache"| AI
@@ -96,9 +99,11 @@ flowchart LR
 | `SCR-04` | Lịch hẹn của tôi | `/my-appointments` | `PATIENT` | Xem danh sách lịch đã đặt, trạng thái, hủy lịch hoặc đổi lịch |
 | `SCR-05` | Hồ sơ sức khỏe & Lịch sử khám | `/my-profile` | `PATIENT` | Cập nhật nhóm máu, dị ứng, tiền sử bệnh; xem chi tiết bệnh án & đơn thuốc cũ |
 | `SCR-06` | Bảng điều phối Lễ tân | `/reception/appointments` | `RECEPTIONIST` | Lọc lịch hẹn theo ngày/bác sĩ, bấm Check-in, hỗ trợ đặt/hủy/đổi lịch tại quầy |
-| `SCR-07` | Quản trị Phòng khám | `/reception/clinic` | `RECEPTIONIST` | CRUD Chuyên khoa, Bác sĩ, Lịch làm việc, Ngày nghỉ đột xuất, Danh mục thuốc, Bệnh nhân/Users |
+| `SCR-07` | Quản lý Lịch bác sĩ & Bệnh nhân | `/reception/clinic` | `RECEPTIONIST` | Quản lý hồ sơ bệnh nhân, lịch làm việc (`doctor_schedules`) và ngày nghỉ đột xuất (`doctor_absences`) |
 | `SCR-08` | Hàng đợi khám bệnh | `/doctor/queue` | `DOCTOR` | Danh sách bệnh nhân `CHECKED_IN` / `IN_PROGRESS` trong ngày |
 | `SCR-09` | Màn hình Khám bệnh & Kê đơn | `/doctor/exam/:appointmentId` | `DOCTOR` | Khung **AI Tóm tắt hồ sơ**, form chẩn đoán, chọn thuốc từ danh mục & kê đơn, sửa bệnh án (`< 24h`) |
+| `SCR-10` | Quản trị Hệ thống & Nhân sự | `/admin/users` | `ADMIN` | Tạo/sửa/khóa tài khoản (`DOCTOR`, `RECEPTIONIST`, `ADMIN`) và theo dõi log hệ thống |
+| `SCR-11` | Quản lý Danh mục Phòng khám | `/admin/catalog` | `ADMIN` | CRUD Chuyên khoa (`specialties`), Bác sĩ (`doctors`), Danh mục thuốc (`medicines`), xử lý vô hiệu hóa mềm bệnh án nhập nhầm |
 
 ---
 
@@ -351,16 +356,16 @@ erDiagram
 | | `POST /api/v1/auth/login` | Public | Đăng nhập, nhận JWT |
 | **Patient** | `GET /api/v1/patients/me` | `PATIENT` | Xem hồ sơ sức khỏe cá nhân |
 | | `PUT /api/v1/patients/me` | `PATIENT` | Cập nhật tiền sử bệnh, dị ứng, nhóm máu |
-| | `GET /api/v1/patients` | `RECEPTIONIST`, `DOCTOR` | Tìm kiếm danh sách bệnh nhân |
-| | `GET / POST / PUT / DELETE /api/v1/patients/{id}` | `RECEPTIONIST` | Full CRUD hồ sơ bệnh nhân (`DELETE` khóa/vô hiệu hóa mềm `is_active=false`, không xóa cứng lịch sử khám) |
-| **Users** | `GET / POST / PUT / PATCH /api/v1/users/**` | `RECEPTIONIST` | Quản lý tài khoản nhân sự, khóa/mở khóa (`is_active`), đổi mật khẩu cá nhân (`/users/me/password`) |
+| | `GET /api/v1/patients` | `RECEPTIONIST`, `DOCTOR`, `ADMIN` | Tìm kiếm danh sách bệnh nhân |
+| | `GET / POST / PUT /api/v1/patients/{id}` | `RECEPTIONIST`, `ADMIN` | Xem, tạo, cập nhật hồ sơ bệnh nhân (`DELETE` khóa/vô hiệu hóa mềm do `ADMIN`) |
+| **Users** | `GET / POST / PUT / PATCH /api/v1/users/**` | `ADMIN` | Quản lý tài khoản nhân sự, khóa/mở khóa (`is_active`), đổi mật khẩu cá nhân (`/users/me/password`) |
 | **Clinic** | `GET /api/v1/specialties` | Public | Danh sách chuyên khoa |
-| | `POST / PUT / DELETE /api/v1/specialties/**` | `RECEPTIONIST` | Full CRUD chuyên khoa (`DELETE` vô hiệu hóa mềm nếu đã có bác sĩ/lịch khám) |
+| | `POST / PUT / DELETE /api/v1/specialties/**` | `ADMIN` | Full CRUD chuyên khoa (`DELETE` vô hiệu hóa mềm nếu đã có bác sĩ/lịch khám) |
 | | `GET /api/v1/doctors` | Public | Tìm bác sĩ theo chuyên khoa |
 | | `GET /api/v1/doctors/{id}/available-slots` | Public | Lấy danh sách slot trống theo ngày (trừ lịch đã đặt & `doctor_absences`) |
-| | `POST / PUT / DELETE /api/v1/doctors/**` | `RECEPTIONIST` | Full CRUD bác sĩ, lịch làm việc (`doctor_schedules`) & ngày nghỉ (`doctor_absences`) |
-| | `GET /api/v1/medicines` | `DOCTOR`, `RECEPTIONIST` | Tìm kiếm danh mục thuốc |
-| | `POST / PUT / DELETE /api/v1/medicines/**` | `RECEPTIONIST` | Full CRUD danh mục thuốc (`DELETE` vô hiệu hóa mềm để giữ lịch sử đơn cũ) |
+| | `POST / PUT / DELETE /api/v1/doctors/**` | `ADMIN` (`RECEPTIONIST` quản lý lịch) | Full CRUD bác sĩ (`ADMIN`); quản lý lịch làm việc (`doctor_schedules`) & ngày nghỉ (`doctor_absences`) (`ADMIN`, `RECEPTIONIST`) |
+| | `GET /api/v1/medicines` | `DOCTOR`, `RECEPTIONIST`, `ADMIN` | Tìm kiếm danh mục thuốc |
+| | `POST / PUT / DELETE /api/v1/medicines/**` | `ADMIN` | Full CRUD danh mục thuốc (`DELETE` vô hiệu hóa mềm để giữ lịch sử đơn cũ) |
 | **Booking** | `POST /api/v1/appointments` | `PATIENT`, `RECEPTIONIST` | Đặt lịch khám (chống trùng slot DB) |
 | | `GET /api/v1/appointments/my` | `PATIENT`, `DOCTOR` | Lịch hẹn của tôi |
 | | `GET / GET /{id} / PUT /{id} / DELETE /{id} /api/v1/appointments` | `RECEPTIONIST`, `PATIENT` (chính chủ) | Full CRUD lịch hẹn (thực tế khóa xóa cứng: `DELETE`/Hủy chuyển sang `CANCELLED` để giải phóng slot và giữ audit) |
