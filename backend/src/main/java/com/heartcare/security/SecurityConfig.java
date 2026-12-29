@@ -58,7 +58,16 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/specialties/**", "/api/v1/doctors/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/specialties/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/doctors/me/**").hasRole("DOCTOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/doctors/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/doctors").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/doctors/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/doctors/*").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/specialties/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/users/me", "/api/v1/users/me/**").authenticated()
+                        .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

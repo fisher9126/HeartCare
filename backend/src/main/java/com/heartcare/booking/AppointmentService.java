@@ -41,7 +41,7 @@ public class AppointmentService {
         }
 
         Patient patient = resolvePatient(explicitPatientId, principal);
-        Doctor doctor = doctorRepository.findById(doctorId)
+        Doctor doctor = doctorRepository.findByIdForUpdate(doctorId)
                 .filter(Doctor::isActive)
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy bác sĩ."));
 
