@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: heartcare-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-heartcare}
+      POSTGRES_USER: ${POSTGRES_USER:-heartcare}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-heartcare_secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - heartcare_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-heartcare} -d ${POSTGRES_DB:-heartcare}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: heartcare-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-heartcare}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-heartcare}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-heartcare_secret}
+      JWT_SECRET: ${JWT_SECRET:-HeartCareSuperSecretJwtKey2026ChangeInProductionForSecurity!}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: heartcare-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  heartcare_pgdata:

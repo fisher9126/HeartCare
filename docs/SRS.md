@@ -3,7 +3,7 @@
 
 - **Tên dự án:** HeartCare - Hệ thống đặt lịch phòng khám
 - **Người thực hiện:** Nguyễn Quang Huy
-- **Phiên bản tài liệu:** 1.1 (Bổ sung Use Case, Screen List, Data Dictionary, Business Rules, Error Codes & UAT)
+- **Phiên bản tài liệu:** 1.2 (Bổ sung F10 AI kiểm tra đơn thuốc, F11 Dashboard & Nhật ký hệ thống, SCR-12, bảng `audit_logs`, đồng bộ phân quyền 4 vai trò)
 - **Ngày lập:** 09/12/2026
 - **Mã nguồn:** [https://github.com/fisher9126/HeartCare](https://github.com/fisher9126/HeartCare)
 
@@ -18,11 +18,12 @@ Tài liệu là cơ sở thống nhất để thiết kế CSDL, lập trình Ba
 
 ### 1.2. Phạm vi hệ thống
 Hệ thống phục vụ quy trình khép kín tại một phòng khám:
-1. Quản lý tài khoản và phân quyền 3 vai trò (**Bệnh nhân**, **Bác sĩ**, **Lễ tân**).
+1. Quản lý tài khoản và phân quyền 4 vai trò (**Bệnh nhân**, **Bác sĩ**, **Lễ tân**, **Quản trị viên**).
 2. Quản lý hồ sơ sức khỏe bệnh nhân, danh mục chuyên khoa, bác sĩ, lịch làm việc theo tuần và danh mục thuốc.
 3. Sinh khung giờ khám (slot) tự động và đặt lịch khám chống trùng giờ tuyệt đối ở tầng cơ sở dữ liệu.
 4. Điều phối lịch hẹn (Check-in, Hủy, Đổi lịch) và ghi nhận kết quả khám, kê đơn thuốc điện tử.
-5. Tích hợp AI (LLM) trả kết quả JSON được kiểm định chặt chẽ, kèm bộ lọc ẩn danh thông tin cá nhân (PII) và cơ chế dự phòng (Fallback) khi AI gặp sự cố.
+5. Tích hợp AI (LLM) trả kết quả JSON được kiểm định chặt chẽ, kèm bộ lọc ẩn danh thông tin cá nhân (PII) và cơ chế dự phòng (Fallback) khi AI gặp sự cố: gợi ý chuyên khoa, tóm tắt hồ sơ, kiểm tra an toàn đơn thuốc.
+6. Dashboard thống kê vận hành và nhật ký thao tác (audit log) cho quản trị viên.
 
 ### 1.3. Thuật ngữ và viết tắt
 | Thuật ngữ | Giải thích |
@@ -43,9 +44,9 @@ Hệ thống phục vụ quy trình khép kín tại một phòng khám:
 | Tác nhân | Vai trò trong hệ thống |
 | :--- | :--- |
 | **Bệnh nhân (`PATIENT`)** | Đăng ký/đăng nhập, cập nhật hồ sơ sức khỏe cá nhân, sử dụng AI gợi ý chuyên khoa, tìm bác sĩ & đặt/hủy/đổi lịch khám, xem lịch sử khám & đơn thuốc. |
-| **Bác sĩ (`DOCTOR`)** | Xem danh sách bệnh nhân chờ khám, xem bản tóm tắt hồ sơ bệnh án do AI tạo, ghi nhận chẩn đoán lâm sàng và kê đơn thuốc từ danh mục thuốc. |
-| **Lễ tân (`RECEPTIONIST`)** | Điều phối lịch hẹn tại quầy: check-in khi bệnh nhân đến khám, hỗ trợ đặt/hủy/đổi lịch, quản lý hồ sơ bệnh nhân & lịch làm việc bác sĩ. |
-| **Quản trị viên (`ADMIN`)** | Quản trị toàn hệ thống: quản lý tài khoản nhân sự (`Users`), chuyên khoa, bác sĩ, danh mục thuốc, vô hiệu hóa mềm bệnh án nhập nhầm. |
+| **Bác sĩ (`DOCTOR`)** | Xem hàng đợi & lịch hẹn sắp tới, xem lịch làm việc của mình, xem AI tóm tắt và lịch sử khám (chỉ bệnh nhân có lịch hẹn với mình), ghi nhận chẩn đoán, kê đơn có AI kiểm tra an toàn, sửa bệnh án trong 24h. |
+| **Lễ tân (`RECEPTIONIST`)** | Điều phối lịch hẹn tại quầy: lọc theo ngày/bác sĩ/trạng thái, check-in, đặt lịch hộ, đổi lịch (giờ hoặc bác sĩ), hủy có lý do; tạo/sửa hồ sơ bệnh nhân; cấu hình ca làm việc & ngày nghỉ bác sĩ. |
+| **Quản trị viên (`ADMIN`)** | Quản trị toàn hệ thống: dashboard thống kê, tài khoản nhân sự (tạo/sửa/khóa/đặt lại mật khẩu), chuyên khoa, bác sĩ, danh mục thuốc, vô hiệu hóa mềm/khôi phục bệnh án, xem nhật ký hệ thống. |
 | **Hệ thống AI (`LLM Gateway`)** | Dịch vụ bên ngoài (OpenAI API) nhận dữ liệu đã ẩn danh PII và trả về JSON theo cấu trúc quy định. |
 
 ### 2.2. Kiến trúc & Công nghệ áp dụng
@@ -78,15 +79,18 @@ flowchart LR
     D --> UC5["Xem hàng đợi bệnh nhân đã Check-in"]
     D --> UC6["Xem AI Tóm tắt hồ sơ bệnh án"]
     D --> UC7["Khám bệnh, Chẩn đoán & Kê đơn thuốc"]
+    D --> UC12["AI Kiểm tra an toàn đơn thuốc"]
 
     R --> UC8["Quản lý Hồ sơ bệnh nhân & Lịch làm việc / Ngày nghỉ bác sĩ"]
     R --> UC9["Check-in, Điều phối & Hủy/Đổi lịch"]
 
     A --> UC10["Quản lý Tài khoản nhân sự (Users & RBAC)"]
     A --> UC11["Quản lý Chuyên khoa, Bác sĩ, Thuốc & Xóa mềm bệnh án"]
+    A --> UC13["Dashboard thống kê & Nhật ký hệ thống"]
 
     UC2 -.->|"Ẩn danh PII + JSON"| AI
     UC6 -.->|"Ẩn danh PII + Cache"| AI
+    UC12 -.->|"Rule engine + LLM (tùy chọn)"| AI
 ```
 
 ### 2.5. Danh sách màn hình (Screen List — phục vụ Figma & ReactJS)
@@ -103,6 +107,7 @@ flowchart LR
 | `SCR-08` | Hàng đợi khám bệnh | `/doctor/queue` | `DOCTOR` | Danh sách bệnh nhân `CHECKED_IN` / `IN_PROGRESS` trong ngày |
 | `SCR-09` | Màn hình Khám bệnh & Kê đơn | `/doctor/exam/:appointmentId` | `DOCTOR` | Khung **AI Tóm tắt hồ sơ**, form chẩn đoán, chọn thuốc từ danh mục & kê đơn, sửa bệnh án (`< 24h`) |
 | `SCR-10` | Quản trị Hệ thống & Nhân sự | `/admin/users` | `ADMIN` | Tạo/sửa/khóa tài khoản (`DOCTOR`, `RECEPTIONIST`, `ADMIN`) và theo dõi log hệ thống |
+| `SCR-12` | Tổng quan & Thống kê | `/thong-ke` | `ADMIN` | KPI có sparkline & % so với kỳ trước, biểu đồ đặt khám theo ngày, trạng thái lịch hẹn, hiệu suất bác sĩ, chỉ số mô-đun AI |
 | `SCR-11` | Quản lý Danh mục Phòng khám | `/admin/catalog` | `ADMIN` | CRUD Chuyên khoa (`specialties`), Bác sĩ (`doctors`), Danh mục thuốc (`medicines`), xử lý vô hiệu hóa mềm bệnh án nhập nhầm |
 
 ---
@@ -113,11 +118,11 @@ flowchart LR
 - **Mã yêu cầu:** `FR-01` | **Mục tiêu:** `M01` | **Ưu tiên:** Bắt buộc
 - **Tác nhân:** Bệnh nhân, Bác sĩ, Lễ tân.
 - **Mô tả chi tiết:**
-  - **Đăng ký (`POST /api/v1/auth/register`):** Cho phép người dùng tự đăng ký tài khoản vai trò `PATIENT` với `email`, `phone`, `full_name`, `password`. Hệ thống tự động tạo bản ghi tương ứng trong bảng `patients`. Tài khoản `DOCTOR` và `RECEPTIONIST` do `RECEPTIONIST` (hoặc script seed) khởi tạo.
+  - **Đăng ký (`POST /api/v1/auth/register`):** Cho phép người dùng tự đăng ký tài khoản vai trò `PATIENT` với `email`, `phone`, `full_name`, `password`. Hệ thống tự động tạo bản ghi tương ứng trong bảng `patients`. Tài khoản `RECEPTIONIST`/`ADMIN` do `ADMIN` tạo tại SCR-10; tài khoản `DOCTOR` do `ADMIN` tạo tại SCR-11 (bắt buộc gắn chuyên khoa). Bệnh nhân đến quầy có thể được lễ tân tạo hồ sơ.
   - **Đăng nhập (`POST /api/v1/auth/login`):** Xác thực bằng `email` và `password` (mã hóa BCrypt). Trả về `accessToken` (JWT chứa `userId`, `role`) và thông tin cơ bản người dùng.
   - **Phân quyền:** Mỗi API endpoint kiểm tra chữ ký JWT và quyền `@PreAuthorize` tương ứng. Truy cập trái phép trả về HTTP `401 Unauthorized` hoặc `403 Forbidden`.
 - **Tiêu chí nghiệm thu:**
-  - Hỗ trợ đăng ký/đăng nhập JWT; phân quyền đúng 3 vai trò; chặn truy cập trái phép các API nội bộ.
+  - Hỗ trợ đăng ký/đăng nhập JWT; phân quyền đúng 4 vai trò; tài khoản bị khóa trả `403 ACCOUNT_LOCKED`; chặn truy cập trái phép các API nội bộ.
 
 ---
 
@@ -273,7 +278,33 @@ flowchart LR
 
 ---
 
-### 3.10. Quy tắc nghiệp vụ chi tiết (Business Rules)
+### 3.10. `F10` — AI Kiểm tra an toàn đơn thuốc
+- **Mã yêu cầu:** `FR-10` | **Mục tiêu:** `M03` | **Ưu tiên:** Nên có
+- **Tác nhân:** Bác sĩ.
+- **Mô tả chi tiết:**
+  - Khi bác sĩ thêm/sửa thuốc trong đơn (SCR-09), hệ thống tự động gọi `POST /api/v1/ai/prescription-check` (debounce 700ms).
+  - **Lớp 1 — Rule engine nội bộ (luôn chạy, < 50ms):** phân nhóm hoạt chất (Penicillin, Cephalosporin, NSAID, Statin, Macrolid, ACEi, ARB, chống đông...), đối chiếu:
+    - **Dị ứng:** dị ứng của bệnh nhân × nhóm thuốc (nhóm chính → `HIGH`, dị ứng chéo → `MEDIUM`).
+    - **Tương tác:** giữa các thuốc trong đơn và với thuốc bệnh nhân **đang dùng** (đơn cũ chưa hết số ngày điều trị).
+    - **Trùng nhóm hoạt chất** trong cùng đơn.
+  - **Lớp 2 — LLM (nếu cấu hình API key):** gửi tên thuốc, dị ứng, bệnh nền đã ẩn danh PII; JSON trả về được validate (`type`, `severity` ∈ `HIGH|MEDIUM|LOW`). Lỗi/timeout → chỉ dùng kết quả rule engine (`usedFallback = true`).
+  - UI hiển thị thẻ cảnh báo theo mức độ, tô đỏ dòng thuốc vi phạm; nếu còn cảnh báo `HIGH` khi lưu, bắt buộc bác sĩ xác nhận "Vẫn lưu đơn thuốc".
+- **Tiêu chí nghiệm thu:** kê Amoxicillin cho bệnh nhân dị ứng Penicillin → cảnh báo `HIGH`; Ibuprofen khi đang dùng Warfarin → cảnh báo tương tác `HIGH`; đơn an toàn → không cảnh báo.
+
+---
+
+### 3.11. `F11` — Dashboard thống kê & Nhật ký hệ thống
+- **Mã yêu cầu:** `FR-11` | **Mục tiêu:** `M04` | **Ưu tiên:** Nên có
+- **Tác nhân:** Quản trị viên.
+- **Mô tả chi tiết:**
+  - `GET /api/v1/admin/stats?days=N`: tổng quan (tài khoản, bệnh nhân, bác sĩ, chuyên khoa, thuốc, bệnh án), lịch hẹn theo trạng thái/ngày/chuyên khoa/bác sĩ, tỷ lệ hủy & hoàn thành, chỉ số AI (số lượt, tỷ lệ fallback, cảnh báo cấp cứu, độ trễ trung bình).
+  - SCR-12 so sánh **kỳ này với kỳ trước** (gọi thêm `days = 2N`), hiển thị % thay đổi trên thẻ KPI.
+  - **Audit log (`audit_logs`):** mọi thao tác nghiệp vụ quan trọng (đăng nhập/đăng nhập thất bại, tạo/sửa/khóa tài khoản, đặt/hủy/đổi lịch, check-in, tạo/sửa/vô hiệu bệnh án, CRUD danh mục, ca làm việc, ngày nghỉ, AI cảnh báo đơn thuốc) được ghi người thực hiện, vai trò, đối tượng, nội dung và thời điểm. Xem tại SCR-10 › Nhật ký hệ thống, lọc theo loại thao tác, từ khóa, khoảng thời gian.
+- **Tiêu chí nghiệm thu:** dashboard hiển thị đúng số liệu theo khoảng 7/14/30 ngày; mọi thao tác trên đều xuất hiện trong nhật ký với đúng người thực hiện.
+
+---
+
+### 3.12. Quy tắc nghiệp vụ chi tiết (Business Rules)
 
 | Mã | Quy tắc | Chi tiết áp dụng |
 | :--- | :--- | :--- |
@@ -282,6 +313,11 @@ flowchart LR
 | `BR-03` | **Gửi mã xác nhận đặt lịch (`F04`)** | Khi đặt lịch thành công, hệ thống sinh `booking_code` dạng `HC-YYYYMMDD-XXXX` hiển thị ngay trên màn hình xác nhận và gửi email bất đồng bộ (qua SMTP hoặc mock logger ở môi trường dev để không làm chậm API đặt lịch). |
 | `BR-04` | **Khóa chỉnh sửa bệnh án sau 24h** | Bác sĩ tạo bệnh án chỉ được sửa (`PUT`) trong vòng **24 giờ** kể từ `created_at`. Quá 24 giờ, API từ chối sửa (`403` / `RECORD_EDIT_EXPIRED`). |
 | `BR-05` | **Xóa mềm dữ liệu danh mục & nhân sự** | Chuyên khoa, bác sĩ, thuốc, bệnh nhân, tài khoản không xóa cứng (`DELETE` vật lý) khi đã phát sinh dữ liệu liên quan mà chuyển `is_active = false` để bảo toàn tính toàn vẹn lịch sử khám. |
+| `BR-07` | **Ca làm việc không chồng lấn** | Các ca của cùng một bác sĩ trong cùng một thứ không được chồng giờ (`409 SCHEDULE_OVERLAP`); ca phải dài tối thiểu 1 slot khám. |
+| `BR-08` | **Ngày nghỉ ảnh hưởng lịch đã đặt** | Khi tạo ngày nghỉ, API trả về danh sách lịch hẹn đang hoạt động rơi vào khoảng nghỉ để lễ tân liên hệ đổi lịch; slot trong khoảng nghỉ bị ẩn ngay. |
+| `BR-09` | **Bệnh nhân không trùng giờ** | Một bệnh nhân không thể có 2 lịch hẹn hoạt động cùng `slot_start` (`409 PATIENT_SLOT_CONFLICT`). Bệnh nhân tự đổi lịch chỉ đổi giờ cùng bác sĩ; lễ tân được đổi cả bác sĩ. |
+| `BR-10` | **Quyền xem hồ sơ của bác sĩ** | Bác sĩ chỉ xem lịch sử khám / AI tóm tắt / AI kiểm tra đơn của bệnh nhân **có lịch hẹn với mình** (nguyên tắc "cần biết"). |
+| `BR-11` | **Vô hiệu hóa có điều kiện** | Không vô hiệu hóa bác sĩ còn lịch hẹn sắp tới; không vô hiệu hóa chuyên khoa còn bác sĩ hoạt động; vô hiệu bệnh án bắt buộc lý do ≥ 5 ký tự và có thể khôi phục. Admin không thể tự khóa hoặc tự đổi vai trò của mình. |
 | `BR-06` | **Giới hạn đầu vào AI** | Mô tả triệu chứng ở `F07` tối thiểu `10` ký tự, tối đa `1000` ký tự. Rate limit cơ bản theo user (tối đa `10` lượt gọi AI/giờ/tài khoản) để chống spam quota token (`R07`). |
 
 ---
@@ -299,7 +335,7 @@ flowchart LR
 
 ---
 
-## 5. Thiết kế Cơ sở dữ liệu & Từ điển dữ liệu (12 bảng PostgreSQL)
+## 5. Thiết kế Cơ sở dữ liệu & Từ điển dữ liệu (13 bảng PostgreSQL)
 
 ```mermaid
 erDiagram
@@ -315,6 +351,7 @@ erDiagram
     medicines ||--o{ prescription_items : "1-N"
     patients ||--o{ ai_triage_logs : "1-N"
     patients ||--o{ ai_summary_cache : "1-N"
+    users ||--o{ audit_logs : "1-N"
 ```
 
 ### 5.1. Từ điển dữ liệu chi tiết & Validation Rules
@@ -345,6 +382,10 @@ erDiagram
 12. **`ai_summary_cache`** — Cache AI tóm tắt hồ sơ (`F08`, `R07`)
     - `id` (`BIGSERIAL PK`), `patient_id` (`BIGINT NOT NULL FK → patients.id`), `appointment_id` (`BIGINT FK → appointments.id`), `source_hash` (`VARCHAR(64) NOT NULL`), `summary_json` (`JSONB NOT NULL`), `latency_ms` (`INT`), `created_at` (`TIMESTAMPTZ`).
     - **Index tra cứu cache:** `CREATE INDEX idx_ai_summary_lookup ON ai_summary_cache (patient_id, source_hash);`
+13. **`audit_logs`** — Nhật ký hệ thống (`F11`, migration `V2`)
+    - `id` (`BIGSERIAL PK`), `actor_id` (`BIGINT`), `actor_email` (`VARCHAR(150)`), `actor_role` (`VARCHAR(20)`), `action` (`VARCHAR(50) NOT NULL`, ví dụ `APPOINTMENT_CANCEL`), `entity_type` (`VARCHAR(50) NOT NULL`), `entity_id` (`BIGINT`), `detail` (`TEXT`), `created_at` (`TIMESTAMPTZ NOT NULL`).
+    - **Index:** `idx_audit_logs_created (created_at DESC)`, `idx_audit_logs_action (action)`.
+    - Bổ sung cho `medical_records`: `deleted_reason` (`TEXT`), `deleted_at` (`TIMESTAMPTZ`) — lý do và thời điểm vô hiệu hóa mềm.
 
 ---
 
@@ -378,7 +419,19 @@ erDiagram
 | | `PUT /api/v1/medical-records/{id}` | `DOCTOR` (người tạo) | Chỉnh sửa kết quả khám & đơn thuốc (khóa sau 24h) |
 | | `DELETE /api/v1/medical-records/{id}` | `RECEPTIONIST` / Admin | Vô hiệu hóa mềm bản ghi nhập nhầm (khóa xóa cứng để bảo toàn dữ liệu y tế) |
 | **AI** | `POST /api/v1/ai/triage` | `PATIENT` | Gợi ý chuyên khoa từ triệu chứng (PII mask + JSON + Fallback) |
-| | `GET /api/v1/ai/summary/patient/{patientId}` | `DOCTOR` | Tóm tắt hồ sơ bệnh án cho bác sĩ (có cache `source_hash`) |
+| | `GET /api/v1/ai/summary/patient/{patientId}` | `DOCTOR` (có lịch hẹn với BN) | Tóm tắt hồ sơ bệnh án cho bác sĩ (có cache `source_hash`) |
+| | `POST /api/v1/ai/prescription-check` | `DOCTOR` (có lịch hẹn với BN) | `F10` kiểm tra dị ứng / tương tác / trùng nhóm thuốc |
+| **Bổ sung v1.2** | `GET /api/v1/appointments?date&from&to&doctorId&status&keyword` | `RECEPTIONIST`, `ADMIN` | Bảng điều phối có bộ lọc |
+| | `POST /api/v1/appointments/{id}/reschedule` (`newDoctorId` tùy chọn) | `PATIENT`, `RECEPTIONIST`, `ADMIN` | Lễ tân được đổi sang bác sĩ khác |
+| | `GET /api/v1/doctors/earliest-slots?specialtyCode&days` | Public | Gợi ý bác sĩ có giờ trống sớm nhất sau AI Triage |
+| | `GET /api/v1/doctors/me`, `/me/schedules`, `/me/absences` | `DOCTOR` | Hồ sơ & lịch làm việc của bác sĩ đăng nhập |
+| | `PUT /api/v1/doctors/{id}/schedules/{sid}` | `ADMIN`, `RECEPTIONIST` | Sửa ca (chống chồng lấn `BR-07`) |
+| | `GET / DELETE /api/v1/doctors/{id}/absences[/{aid}]` | `ADMIN`, `RECEPTIONIST` (`GET` cả `DOCTOR`) | Xem / hủy ngày nghỉ; `POST` trả kèm lịch hẹn bị ảnh hưởng |
+| | `PATCH /api/v1/{doctors,specialties,medicines}/{id}/restore` | `ADMIN` | Khôi phục mục đã vô hiệu (`?includeInactive=true` để liệt kê) |
+| | `PUT /api/v1/users/{id}/reset-password`, `GET /api/v1/users/me` | `ADMIN` / mọi vai trò | Đặt lại mật khẩu; thông tin tài khoản hiện tại |
+| | `GET /api/v1/medical-records/by-appointment/{id}`, `/doctor/my?days` | `DOCTOR`, `PATIENT` | Mở lại bệnh án để sửa trong 24h |
+| | `GET /api/v1/medical-records/admin`, `DELETE /{id}?reason=`, `PATCH /{id}/restore` | `ADMIN` | Quản lý vô hiệu hóa mềm bệnh án có lý do |
+| | `GET /api/v1/admin/stats?days`, `GET /api/v1/admin/audit-logs` | `ADMIN` | `F11` Dashboard & Nhật ký hệ thống |
 
 ### 6.1. Chuẩn Payload Response & Bảng mã lỗi
 
@@ -409,6 +462,8 @@ erDiagram
   | `403` | `FORBIDDEN` / `RECORD_EDIT_EXPIRED` | Sai vai trò, xem trộm hồ sơ người khác, hoặc sửa bệnh án quá 24h |
   | `404` | `RESOURCE_NOT_FOUND` | Không tìm thấy bác sĩ, bệnh nhân, lịch hẹn hoặc thuốc |
   | `409` | `SLOT_ALREADY_BOOKED` | Trùng slot khám ở DB (Race Condition) |
+  | `409` | `PATIENT_SLOT_CONFLICT` / `SCHEDULE_OVERLAP` | Bệnh nhân trùng giờ (`BR-09`) / ca làm việc chồng lấn (`BR-07`) |
+  | `403` | `ACCOUNT_LOCKED` | Đăng nhập vào tài khoản đã bị khóa |
   | `429` | `AI_RATE_LIMIT_EXCEEDED` | Vượt quá giới hạn lượt gọi AI/giờ |
   | `503` | `AI_FALLBACK_TRIGGERED` | LLM lỗi/timeout sau 2 lần retry, trả về cờ chuyển sang chọn thủ công |
 
@@ -421,7 +476,8 @@ erDiagram
 | **M01** (Nền tảng & Hồ sơ) | `F01`, `F02`, `F03` | `R05` | Tuần 1–3 |
 | **M02** (Đặt lịch & Khám bệnh) | `F04`, `F05`, `F06` | `R04` (Race Condition) | Tuần 4–7 |
 | **M03** (Tích hợp AI) | `F07`, `F08`, `F09` | `R01`, `R02`, `R03`, `R07` | Tuần 8–11 |
-| **M04** (QA, Deploy & Bảo vệ) | `F10` | `R06`, `R08` | Tuần 12–15 |
+| **M03** (Tích hợp AI — mở rộng) | `F10` | `R01`, `R03` | Tuần 11 |
+| **M04** (Vận hành, QA, Deploy & Bảo vệ) | `F11`, `NFR-01..06` | `R06`, `R08` | Tuần 12–15 |
 
 ---
 
@@ -436,3 +492,7 @@ erDiagram
 | `UAT-05` | Ẩn danh PII trước khi gọi LLM (`F09`, `R03`) | Nhập triệu chứng chứa *"Nguyễn Văn A, SĐT 0912345678, CCCD 001200012345"* | Chuỗi gửi LLM & lưu trong `ai_triage_logs.masked_symptoms` chỉ còn `[PATIENT]`, `[PHONE]`, `[ID_NUMBER]` |
 | `UAT-06` | Fallback khi AI lỗi/sai JSON (`F09`, `R01`) | Mock LLM trả về chuỗi không phải JSON hoặc timeout `> 8s` | Hệ thống retry tối đa 2 lần, ghi `used_fallback = true`, UI hiển thị chọn chuyên khoa thủ công không bị crash |
 | `UAT-07` | Cache AI Tóm tắt `< 5s` (`F08`, `R07`) | Bác sĩ mở màn hình khám lần 2 khi bệnh án chưa thay đổi | `ai_summary_cache` hit theo `source_hash`, phản hồi `< 100ms` |
+| `UAT-08` | AI kiểm tra đơn thuốc (`F10`) | Bệnh nhân dị ứng Penicillin, bác sĩ kê *Amoxicillin 500mg* | Cảnh báo `ALLERGY` mức `HIGH`, dòng thuốc tô đỏ, lưu đơn yêu cầu xác nhận |
+| `UAT-09` | Quyền xem hồ sơ của bác sĩ (`BR-10`) | Bác sĩ chưa từng khám BN gọi `GET /medical-records/patient/{id}` | `403 FORBIDDEN` |
+| `UAT-10` | Ngày nghỉ & lịch bị ảnh hưởng (`BR-02`, `BR-08`) | Đặt lịch 14:00 rồi tạo ngày nghỉ 13:30–17:00 cùng ngày | API trả 1 lịch hẹn bị ảnh hưởng; slot buổi chiều biến mất, buổi sáng vẫn còn |
+| `UAT-11` | Nhật ký hệ thống (`F11`) | Admin tạo tài khoản lễ tân rồi mở Nhật ký | Có dòng `USER_CREATE` với `actor_email = admin@heartcare.vn` |

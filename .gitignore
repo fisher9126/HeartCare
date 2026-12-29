@@ -1,0 +1,23 @@
+# Java / Maven
+backend/target/
+*.jar
+*.war
+*.class
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+
+# Environment & Secrets
+.env
+*.local
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# H2 local database
+backend/data/
+.run-logs/

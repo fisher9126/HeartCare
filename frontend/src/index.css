@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Bảng màu dạng biến CSS: Sáng / Tối (theo video Mento) ===== */
+:root {
+  --hc-brand-blue: 2 132 199;
+  --hc-clinical-teal: 13 148 136;
+  --hc-rose-alert: 225 29 72;
+  --hc-rose-container: 255 241 242;
+  --hc-on-rose-container: 159 18 57;
+  --hc-success: 18 133 61;
+  --hc-success-text: 21 128 61;
+  --hc-success-container: 220 252 231;
+  --hc-on-success-container: 22 101 52;
+  --hc-warning: 174 95 5;
+  --hc-warning-container: 254 243 199;
+  --hc-on-warning-container: 146 64 14;
+  --hc-info-container: 224 242 254;
+  --hc-on-info-container: 7 89 133;
+  --hc-light-primary: 0 99 152;
+  --hc-light-on-primary: 255 255 255;
+  --hc-light-primary-container: 231 242 255;
+  --hc-light-on-primary-container: 0 51 81;
+  --hc-light-secondary: 0 106 97;
+  --hc-light-on-secondary: 255 255 255;
+  --hc-light-secondary-container: 204 251 241;
+  --hc-light-on-secondary-container: 0 55 50;
+  --hc-light-surface: 248 250 252;
+  --hc-light-surface-card: 255 255 255;
+  --hc-light-surface-muted: 241 245 249;
+  --hc-light-on-surface: 15 23 42;
+  --hc-light-on-surface-variant: 71 85 105;
+  --hc-light-outline: 203 213 225;
+  --hc-light-outline-variant: 226 232 240;
+  --hc-light-error: 220 38 38;
+  --hc-light-on-error: 255 255 255;
+  --hc-light-error-container: 254 242 242;
+  --hc-light-on-error-container: 153 27 27;
+  color-scheme: light;
+}
+.dark {
+  --hc-brand-blue: 56 189 248;
+  --hc-clinical-teal: 20 184 166;
+  --hc-rose-alert: 251 113 133;
+  --hc-rose-container: 59 18 34;
+  --hc-on-rose-container: 254 205 211;
+  --hc-success: 34 197 94;
+  --hc-success-text: 74 222 128;
+  --hc-success-container: 16 48 31;
+  --hc-on-success-container: 187 247 208;
+  --hc-warning: 251 191 36;
+  --hc-warning-container: 58 42 10;
+  --hc-on-warning-container: 253 230 138;
+  --hc-info-container: 12 42 64;
+  --hc-on-info-container: 186 230 253;
+  --hc-light-primary: 56 189 248;
+  --hc-light-on-primary: 4 34 58;
+  --hc-light-primary-container: 12 45 72;
+  --hc-light-on-primary-container: 186 230 253;
+  --hc-light-secondary: 45 212 191;
+  --hc-light-on-secondary: 2 44 40;
+  --hc-light-secondary-container: 15 59 54;
+  --hc-light-on-secondary-container: 153 246 228;
+  --hc-light-surface: 11 17 32;
+  --hc-light-surface-card: 17 24 39;
+  --hc-light-surface-muted: 30 41 59;
+  --hc-light-on-surface: 226 232 240;
+  --hc-light-on-surface-variant: 148 163 184;
+  --hc-light-outline: 71 85 105;
+  --hc-light-outline-variant: 39 52 73;
+  --hc-light-error: 248 113 113;
+  --hc-light-on-error: 69 10 10;
+  --hc-light-error-container: 59 18 25;
+  --hc-light-on-error-container: 254 202 202;
+  color-scheme: dark;
+}
+
+/* ---- giữ nguyên từ Stitch ---- */
+.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+
+/* ================= HIỆU ỨNG THÊM ================= */
+html { scroll-behavior: smooth; }
+::selection { background: #bae6fd; color: #0c4a6e; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; background-clip: content-box; border: 3px solid transparent; }
+
+/* xuất hiện dần khi vào trang */
+@keyframes hc-rise { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes hc-slide { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.hc-reveal { animation: hc-rise .55s cubic-bezier(.2,.7,.1,1) both; }
+.hc-row { animation: hc-slide .4s cubic-bezier(.2,.7,.1,1) both; }
+
+/* thẻ nổi nhẹ khi rê chuột */
+.hc-card { transition: transform .25s cubic-bezier(.2,.7,.1,1), box-shadow .25s ease, border-color .25s ease; will-change: transform; }
+.hc-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px -12px rgba(2,132,199,.22), 0 4px 10px -6px rgba(15,23,42,.08); border-color: #bae6fd; }
+
+/* nút: nhấn lún + gợn sóng */
+button:not(:disabled):active, a[class*="bg-"]:active { transform: scale(.97); }
+button, a { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: .15s; }
+.hc-ripple-wrap { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.hc-ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); opacity: .35; background: currentColor; animation: hc-ripple .6s ease-out forwards; }
+@keyframes hc-ripple { to { transform: scale(2.6); opacity: 0; } }
+
+/* nút chính: ánh sáng lướt qua */
+.bg-brand-blue, .bg-light-primary, .bg-clinical-teal { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.22) 45%, transparent 60%); background-size: 250% 100%; background-position: 120% 0; transition: background-position .7s ease, box-shadow .2s, transform .15s; }
+.bg-brand-blue:hover, .bg-light-primary:hover, .bg-clinical-teal:hover { background-position: -20% 0; box-shadow: 0 8px 22px -8px rgba(2,132,199,.55); }
+
+/* ô nhập: viền sáng */
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(2,132,199,.12) !important; transition: box-shadow .2s, border-color .2s; }
+
+/* hàng bảng */
+tbody tr { transition: background-color .15s; }
+tbody tr:hover { background-color: #f0f9ff; }
+
+/* menu bên: trượt nhẹ */
+aside nav a, aside a { transition: background-color .15s, color .15s, padding .2s; }
+aside nav a:hover { transform: translateX(3px); }
+
+/* icon nảy khi rê */
+a:hover > .material-symbols-outlined, button:hover > .material-symbols-outlined { transform: scale(1.12); }
+.material-symbols-outlined { transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+
+/* chấm trạng thái "đang hoạt động" */
+.animate-pulse { animation-duration: 1.6s; }
+
+/* thanh tiến trình chuyển trang */
+#hc-progress { position: fixed; top: 0; left: 0; height: 3px; z-index: 9999; background: linear-gradient(90deg, #0284C7, #0D9488); box-shadow: 0 0 10px rgba(2,132,199,.6); transition: width .35s ease, opacity .4s ease; }
+
+/* toast */
+#hc-toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 9998; }
+.hc-toast { display: flex; align-items: center; gap: 10px; background: #0F172A; color: #fff; padding: 12px 16px; border-radius: 12px; font: 500 14px/20px Inter, sans-serif; box-shadow: 0 12px 30px -10px rgba(15,23,42,.5); animation: hc-toast-in .35s cubic-bezier(.2,.9,.2,1.2) both; }
+.hc-toast.out { animation: hc-toast-out .3s ease forwards; }
+@keyframes hc-toast-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes hc-toast-out { to { opacity: 0; transform: translateX(30px); } }
+
+/* bảng chuyển màn hình (⌘K) */
+.hc-switch-btn { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9990; display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(15,23,42,.88); color: #fff; font: 600 13px Inter, sans-serif; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px rgba(15,23,42,.6); }
+.hc-switch-btn kbd { font: 600 11px 'Source Code Pro', monospace; background: rgba(255,255,255,.15); padding: 2px 6px; border-radius: 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* SCR-01: ảnh slide zoom chậm */
+.auth-slide img { animation: hc-kenburns 14s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+@keyframes hc-kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+/* ================= DARK MODE: ghi đè các màu viết cứng ================= */
+html { background: rgb(var(--hc-light-surface)); }
+body { background: rgb(var(--hc-light-surface)); color: rgb(var(--hc-light-on-surface)); }
+.dark .bg-white { background-color: rgb(var(--hc-light-surface-card)) !important; }
+.dark .bg-white\/80 { background-color: rgb(var(--hc-light-surface-card) / .8) !important; }
+.dark .text-slate-900, .dark .text-slate-800 { color: rgb(var(--hc-light-on-surface)) !important; }
+.dark tbody tr:hover { background-color: rgb(56 189 248 / .06); }
+.dark .hc-card:hover { border-color: rgb(56 189 248 / .45); box-shadow: 0 14px 36px -14px rgba(0,0,0,.7); }
+.dark ::-webkit-scrollbar-thumb { background: #334155; background-clip: content-box; }
+.dark ::selection { background: #075985; color: #e0f2fe; }
+.dark input, .dark select, .dark textarea { background-color: rgb(var(--hc-light-surface-card)); color: rgb(var(--hc-light-on-surface)); border-color: rgb(var(--hc-light-outline-variant)); }
+.dark input::placeholder, .dark textarea::placeholder { color: rgb(var(--hc-light-on-surface-variant) / .7); }
+.dark input[type="date"], .dark input[type="time"] { color-scheme: dark; }
+.dark .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+
+/* Chuyển theme mượt: View Transitions API (vòng tròn lan ra từ nút bấm) + fallback */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.hc-theme-fade, html.hc-theme-fade * { transition: background-color .35s ease, border-color .35s ease, color .25s ease !important; }
+
+/* ================= Hiệu ứng theo video ================= */
+
+/* Card ảnh nghiêng trôi lơ lửng (màn mở đầu / login / trang chủ) */
+.hc-float-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hc-float-card { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -25px rgba(15,23,42,.45), 0 10px 20px -12px rgba(15,23,42,.25); will-change: transform; }
+.hc-float-card > div { width: 100%; height: 100%; }
+@keyframes hc-bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+
+/* Lưới card: nâng lên + ảnh zoom nhẹ */
+.hc-tile { transition: transform .35s cubic-bezier(.2,.7,.1,1), box-shadow .35s ease, border-color .3s; }
+.hc-tile:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -22px rgba(15,23,42,.35); }
+.hc-tile .hc-tile-media { transition: transform .6s cubic-bezier(.2,.7,.1,1); }
+.hc-tile:hover .hc-tile-media { transform: scale(1.06); }
+
+/* Biểu đồ: nét vẽ chạy dần */
+@keyframes hc-draw { from { stroke-dashoffset: var(--len, 1200); } to { stroke-dashoffset: 0; } }
+.hc-draw { stroke-dasharray: var(--len, 1200); animation: hc-draw 1.1s cubic-bezier(.3,.7,.2,1) both; }
+@keyframes hc-grow-y { from { transform: scaleY(0); } }
+.hc-bar { transform-origin: bottom; transform-box: fill-box; animation: hc-grow-y .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hc-fade { from { opacity: 0; } }
+.hc-area { animation: hc-fade .9s .25s ease both; }
+
+/* Nhãn "Unsaved changes" */
+@keyframes hc-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.hc-unsaved-dot { animation: hc-pulse-dot 1.4s ease-in-out infinite; }
+
+/* Skeleton loading */
+@keyframes hc-shimmer { to { background-position: -200% 0; } }
+.hc-skeleton { background: linear-gradient(90deg, rgb(var(--hc-light-surface-muted)) 25%, rgb(var(--hc-light-outline-variant)) 50%, rgb(var(--hc-light-surface-muted)) 75%); background-size: 200% 100%; animation: hc-shimmer 1.3s linear infinite; border-radius: 8px; }
+
+/* ================= In đơn thuốc ================= */
+#hc-print-root { display: none; }
+@media print {
+  body > #root { display: none !important; }
+  #hc-print-root { display: block !important; color: #000; background: #fff; font: 13px/1.5 Inter, sans-serif; padding: 24px; }
+  .hc-switch-btn, #hc-toasts, #hc-progress { display: none !important; }
+}

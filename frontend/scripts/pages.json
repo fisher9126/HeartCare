@@ -1,0 +1,68 @@
+[
+ {
+  "n": "01",
+  "dir": "scr_01_ng_nh_p_ng_k",
+  "title": "SCR-01 Đăng nhập / Đăng ký — HeartCare AI",
+  "route": "/dang-nhap"
+ },
+ {
+  "n": "02",
+  "dir": "scr_02_trang_ch_ai_triage",
+  "title": "SCR-02 Trang chủ & AI Triage — HeartCare AI",
+  "route": "/"
+ },
+ {
+  "n": "03",
+  "dir": "scr_03_t_l_ch_kh_m",
+  "title": "SCR-03 Đặt lịch khám — HeartCare AI",
+  "route": "/dat-lich"
+ },
+ {
+  "n": "04",
+  "dir": "scr_04_l_ch_h_n_c_a_t_i",
+  "title": "SCR-04 Lịch hẹn của tôi — HeartCare AI",
+  "route": "/lich-hen"
+ },
+ {
+  "n": "05",
+  "dir": "scr_05_h_s_s_c_kh_e_l_ch_s_kh_m",
+  "title": "SCR-05 Hồ sơ sức khỏe & Lịch sử khám — HeartCare AI",
+  "route": "/ho-so"
+ },
+ {
+  "n": "06",
+  "dir": "scr_06_b_ng_i_u_ph_i_l_t_n",
+  "title": "SCR-06 Bảng điều phối Lễ tân — HeartCare AI",
+  "route": "/le-tan"
+ },
+ {
+  "n": "07",
+  "dir": "scr_07_qu_n_l_l_ch_b_c_s_b_nh_nh_n",
+  "title": "SCR-07 Quản lý Lịch bác sĩ & Bệnh nhân — HeartCare AI",
+  "route": "/lich-bac-si"
+ },
+ {
+  "n": "08",
+  "dir": "scr_08_h_ng_i_kh_m_b_nh",
+  "title": "SCR-08 Hàng đợi khám bệnh — HeartCare AI",
+  "route": "/hang-doi"
+ },
+ {
+  "n": "09",
+  "dir": "scr_09_m_n_h_nh_kh_m_b_nh_k_n",
+  "title": "SCR-09 Màn hình Khám bệnh & Kê đơn — HeartCare AI",
+  "route": "/kham-benh"
+ },
+ {
+  "n": "10",
+  "dir": "scr_10_qu_n_tr_h_th_ng_nh_n_s",
+  "title": "SCR-10 Quản trị Hệ thống & Nhân sự — HeartCare AI",
+  "route": "/quan-tri"
+ },
+ {
+  "n": "11",
+  "dir": "scr_11_qu_n_l_danh_m_c_ph_ng_kh_m",
+  "title": "SCR-11 Quản lý Danh mục Phòng khám — HeartCare AI",
+  "route": "/danh-muc"
+ }
+]
